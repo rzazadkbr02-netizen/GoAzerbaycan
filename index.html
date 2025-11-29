@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>GoAzərbaycan – Sənin Duyğularınla Turizm</title>
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Import map for ESM libraries -->
+  <script type="importmap">
+  {
+    "imports": {
+      "chart.js": "https://esm.sh/chart.js@4.4.0",
+      "chart.js/auto": "https://esm.sh/chart.js@4.4.0/auto"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="greet">
+        <div class="avatar" id="avatar">
+          <img src="https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=400&q=80" srcset="https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=200&q=60 200w, https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=400&q=80 400w" sizes="60px" loading="lazy" alt="GoAzərbaycan — loqo" class="logo-img" />
+        </div>
+        <div>
+          <div class="hello">Salam! <span id="userName"></span> Xoş gəlmisiniz!</div>
+          <div class="sub">Bu gün hansı hisslərlə tur etmək istəyirsən?</div>
+          <div class="meta-row" style="display:flex;gap:10px;margin-top:6px;font-size:13px;color:var(--muted);align-items:center">
+            <!-- Show compact user metadata: age and budget (updated by ui_profile.updateProfileUI) -->
+            <div id="userMeta"></div>
+          </div>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="dashboard">Mənim Turum</button>
+        <!-- Guides nav button moved before Pitch -->
+        <button id="guidesBtn" class="nav-btn" data-view="guides" style="margin-left:8px">Bələdçilər</button>
+        <!-- Layihə Təqdimatı moved to after Guides in order -->
+        <button id="pitchBtn" class="nav-btn" style="margin-left:8px">Layihə Təqdimatı</button>
+      </nav>
+    </header>
+
+    <!-- Main content (one-screen, responsive) -->
+    <main class="main">
+      <!-- Dashboard view -->
+      <section id="view-dashboard" class="view active">
+        <div class="mood-select">
+          <!-- Emotions/moods removed per request -->
+        </div>
+
+        <!-- Search box to query hotels/places (local simulated Google-like results) -->
+        <!-- (Axtarış paneli silindi) -->
+
+        <div class="cards">
+          <!-- Profile card removed -->
+
+          <div class="card route-card">
+            <h3>Turizim üzrə teklifler</h3>
+
+            <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center">
+              <input id="regionSearch" placeholder="Rayon adı nümunə: Quba, Şəki, Şamaxı..." style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+              <button id="regionGo" class="primary" style="padding:10px 12px">Axtar</button>
+            </div>
+
+            <ul id="suggestions" class="suggestions">
+              <!-- JS will inject suggested places -->
+            </ul>
+            <!-- "Fərdi Marşrut Yarat" button removed per update -->
+
+          </div>
+
+          <!-- (History moved to dedicated view) -->
+
+          <!-- Leaderboard card removed -->
+        </div>
+      </section>
+
+      <!-- (History view removed) -->
+      
+      <!-- Friends view -->
+      <section id="view-friends" class="view">
+        <h2>Dostların</h2>
+        <ul id="friendsList" class="friends-list">
+          <!-- JS -->
+        </ul>
+        <div class="share-panel">
+          <button id="shareStory" class="primary">Mini-hekayə paylaş</button>
+          <button id="startContest" class="secondary">Virtual yarışma başlat</button>
+        </div>
+      </section>
+
+      <!-- Guides view (added) -->
+      <section id="view-guides" class="view">
+        <ul id="guidesList" class="friends-list">
+          <!-- JS can populate guide entries similar to friends -->
+        </ul>
+      </section>
+    </main>
+
+    <!-- Floating mini UI for place details / mission -->
+    <div id="placeModal" class="modal hidden" role="dialog" aria-hidden="true">
+      <div class="modal-card">
+        <button id="closeModal" class="modal-close">✕</button>
+        <h3 id="placeTitle">Məkan</h3>
+        <div id="placeCategory" class="place-category"></div>
+        <p id="placeDesc"></p>
+
+        <!-- Weather & crowd info (added) -->
+        <div id="placeMeta" style="margin-top:8px;color:var(--muted);font-size:13px"></div>
+
+        <!-- Photo preview trigger -->
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="openPreviewBtn" class="primary">Virtual Preview</button>
+          <button id="nearbyBtn" class="secondary">Yaxınlıqdakı xidmətlər</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Virtual preview modal (autoplay slideshow + ambient) -->
+    <div id="previewModal" class="modal hidden" role="dialog" aria-hidden="true">
+      <div class="modal-card" id="previewCard" style="max-width:760px;display:flex;flex-direction:column;gap:10px">
+        <button id="closePreview" class="modal-close">✕</button>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="flex:1;min-height:200px;display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:12px;overflow:hidden" id="previewImageWrap">
+            <img id="previewImage" src="" alt="Preview" style="width:100%;height:100%;object-fit:cover" />
+          </div>
+          <div style="width:260px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-weight:700" id="previewTitle"></div>
+            <div id="previewInfo" style="color:var(--muted);font-size:13px"></div>
+            <div style="margin-top:8px">
+              <button id="previewPrev" class="secondary" style="width:100%">◀️</button>
+              <button id="previewNext" class="secondary" style="width:100%;margin-top:6px">▶️</button>
+            </div>
+            <div style="margin-top:auto">
+              <button id="previewStop" class="primary" style="width:100%">Səs / Preview dayandır</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Travel Partner removed -->
+
+    <!-- Toast / in-app messages -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Splash / Landing modal shown on app load -->
+    <div id="splashModal" class="modal" role="dialog" aria-hidden="false">
+      <div class="modal-card" style="max-width:920px; width:100%; padding:28px; text-align:center; background:transparent; box-shadow:none;">
+        <button id="closeSplash" class="modal-close" style="display:none">✕</button>
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center; height:60vh; width:100%; color: #fff; text-shadow: 0 6px 18px rgba(0,0,0,0.45);">
+          <!-- Fullscreen background image is provided by body; center minimal card -->
+          <div style="width:120px;height:120px;border-radius:20px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:36px;border:1px solid rgba(255,255,255,0.06);backdrop-filter: blur(6px);">GA</div>
+          <h1 style="margin:8px 0 0 0;font-size:28px;font-weight:800">GoAzerbaijan</h1>
+          <p style="margin:6px 0 0 0;max-width:640px;color:rgba(255,255,255,0.92);font-size:15px">Daxili turizmi ağıllı şəkildə kəşf etmək və büdcənizə uyğun təklif tapmaq üçün giriş edin!</p>
+          <div style="display:flex;gap:12px;margin-top:18px">
+            <button id="splashLogin" class="primary" style="background:linear-gradient(90deg,#b07b1a,#f2c86b);color:#fff;padding:12px 18px;border-radius:12px;border:0">Login</button>
+          </div>
+          <div style="margin-top:18px;font-size:12px;color:rgba(255,255,255,0.6)">Arxa plan: Azərbaycan təbiəti</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile creation modal shown at app start -->
+    <div id="startProfileModal" class="modal hidden" role="dialog" aria-hidden="true">
+      <div class="modal-card" aria-modal="true" style="max-width:760px; width:92%; padding:18px;">
+        <h3>Profilini yarat</h3>
+        <div style="display:flex;gap:16px;align-items:flex-start;margin-top:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px">
+            <label style="font-size:13px;color:var(--muted)">Ad (tələb olunur)</label>
+            <input id="startName" placeholder="Ad" style="padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.08)" />
+            <label style="font-size:13px;color:var(--muted)">Yaş (18 - 80)</label>
+            <input id="startAge" placeholder="Yaş" type="number" min="18" max="80" inputmode="numeric" pattern="\d*" style="padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.08)" />
+            <label style="font-size:13px;color:var(--muted)">Büdcə (AZN, isteğe bağlı)</label>
+            <input id="startBudget" placeholder="Büdcə (məs: 150)" type="number" min="0" inputmode="numeric" pattern="\d*" style="padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.08)" />
+          </div>
+          <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px">
+            <label style="font-size:13px;color:var(--muted)">Səyahət məqsədi</label>
+            <select id="startPurpose" style="padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.08)">
+              <option value="kəşfiyyat">Kəşfiyyat</option>
+              <option value="istirahət">İstirahət</option>
+              <option value="macəra">Macəra</option>
+              <option value="mədəniyyət">Mədəniyyət</option>
+            </select>
+            <label style="font-size:13px;color:var(--muted)">Səyahət tərzi (istəyə bağlı)</label>
+            <input id="startStyle" placeholder="Məsələn: Ailəvi, Romantik, Aktiv" style="padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.08)" />
+            <div style="font-size:13px;color:var(--muted)">Profil məlumatları marşrut təkliflərini fərdiləşdirəcək və büdcə əsaslı filtr tətbiq edəcək.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button id="startSave" class="primary">Yadda saxla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- About / Project modal -->
+    <div id="aboutModal" class="modal hidden" role="dialog" aria-hidden="true">
+      <div class="modal-card">
+        <button id="closeAboutBtn" class="modal-close">✕</button>
+        <h3>Layihəmiz haqqında — Kəşf Səni Çağırır</h3>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;line-height:1.4">
+          <p>“Sənin Şəxsi Mədəniyyət Kəşfiyyatçın – Yerli Turizm 2025” layihəsi Azərbaycanın təbiətini, mədəniyyətini və tarixini daha əlçatan etmək üçün hazırlanmış innovativ mobil təcrübədir. Bu tətbiq profilinə və büdcənə uyğun, yerli icmaları və ekoturizmi önə çəkən dinamik təkliflər yaradır, istifadəçilərə rayon üzrə konkret 5 təklif (otel, restoran, tarixi məkan, mədəni abidə və dağ/zövq nöqtəsi) təqdim edir və marşrut yaratma, büdcə nəzarəti, virtual preview və səsli Travel Partner ilə interaktiv seçimlər təklif edir.</p>
+          <p>Tətbiq xüsusiyyətləri: istifadəçi profili və dinamik energy/temperament göstəricisi, büdcəyə uyğun təkliflərin avtomatik filtrlenməsi, region axtarışında rayon üzrə 5 müxtəlif təklifin yaradılması (sıralanmış reytinqlə), marşruta əlavə etmə və dərhal təsdiqləmə ilə gamification (planlaşdırma badgeləri), virtual preview üçün slaydşou və səsləndirilən ambientlər, həmçinin AI əsaslı Travel Partner chat (lokal fallback dəstəyi ilə).</p>
+          <p>Məqsədimiz: ölkədaxili turizmi daha şəffaf, istifadəsi asan və yerli iqtisadiyyata yönəldilmiş etməkdir — istifadəçinin maraqlarına və real büdcəsinə görə təklifləri prioritetləşdiririk və yerli xidmətləri, ekoturizmi və mədəni irsi təşviq edirik.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz removed: route finalization now applies plans immediately -->
+    
+    <!-- Trail Challenge removed -->
+
+    <!-- Route confirmation questionnaire modal (added) -->
+    <div id="confirmRouteModal" class="modal hidden" role="dialog" aria-hidden="true">
+      <div class="modal-card" style="max-width:520px">
+        <button id="closeConfirmRoute" class="modal-close">✕</button>
+        <h3>Marşrutu təsdiqləyin — Əlavə məlumat</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <label style="font-size:13px;color:var(--muted)">Gediş tarixi</label>
+          <input id="confirmStartDate" type="date" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+          <label style="font-size:13px;color:var(--muted)">Gəliş tarixi</label>
+          <input id="confirmEndDate" type="date" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+
+          <label style="font-size:13px;color:var(--muted)">Neçə nəfər olacaqsınız?</label>
+          <input id="confirmPeople" type="number" min="1" value="1" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+
+          <label style="font-size:13px;color:var(--muted)">Ailəvidirmi?</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <label style="display:flex;gap:6px;align-items:center"><input id="confirmIsFamily" type="checkbox" /> Ailəvi</label>
+          </div>
+
+          <label style="font-size:13px;color:var(--muted)">Gündə neçə dəfə yemək olacaq?</label>
+          <input id="confirmMeals" type="number" min="0" value="3" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+
+          <label style="font-size:13px;color:var(--muted)">Büdcə (AZN)</label>
+          <input id="confirmBudget" type="number" min="0" placeholder="Məsələn: 145" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+
+          <label style="font-size:13px;color:var(--muted)">Əlavə qeydlər (istəyə bağlı)</label>
+          <textarea id="confirmNotes" rows="3" placeholder="Ulaşım, xüsusi ehtiyac və s." style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)"></textarea>
+
+          <!-- NEW: Guide selection -->
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+            <label style="font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center">
+              <input id="confirmGuideWanted" type="checkbox" /> Bələdçi istəyirsiniz?
+            </label>
+            <select id="confirmGuideSelect" style="padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);min-width:180px">
+              <option value="">(Bələdçi seçin)</option>
+            </select>
+          </div>
+
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+            <button id="confirmRouteCancel" class="secondary">Ləğv et</button>
+            <button id="confirmRouteSubmit" class="primary">Təsdiqlə və Saxla</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mountain readiness questionnaire modal (added) -->
+    <div id="mountainQuestionModal" class="modal hidden" role="dialog" aria-hidden="true">
+      <div class="modal-card" style="max-width:560px">
+        <button id="closeMountainQuestion" class="modal-close">✕</button>
+        <h3>Dağa çıxmağa hazırlıq — Qısa suallar</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+          <label style="font-size:13px;color:var(--muted)">Fiziki səviyyən nədir?</label>
+          <select id="mq_fitness" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)">
+            <option value="">Seçin...</option>
+            <option value="a">A — Yüngül (1–2 saat rahat yürüş)</option>
+            <option value="b">B — Orta (2–4 saat)</option>
+            <option value="c">C — Güclü (4+ saat və çətinçeşid)</option>
+          </select>
+
+          <label style="font-size:13px;color:var(--muted)">Neçə saat gəzə bilirsən?</label>
+          <input id="mq_hours" type="number" min="0.5" step="0.5" placeholder="Məs: 3" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+
+          <label style="font-size:13px;color:var(--muted)">Piyada sürətin (km/saat təxmini)?</label>
+          <input id="mq_speed" type="number" min="1" step="0.1" placeholder="Məs: 3.5" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+
+          <label style="font-size:13px;color:var(--muted)">Qorxuların varmı (uçurum, qaranlıq meşə və s.)?</label>
+          <input id="mq_fears" placeholder="Qısa təsvir" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+
+          <label style="font-size:13px;color:var(--muted)">Avadanlığın varmı?</label>
+          <select id="mq_gear" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)">
+            <option value="">Seçin...</option>
+            <option value="none">Yox</option>
+            <option value="basic">Bəsit (su, yaxşı ayaqqabı)</option>
+            <option value="full">Tam avadanlıq (stoper, windbreaker, trek poles və s.)</option>
+          </select>
+
+          <label style="font-size:13px;color:var(--muted)">Büdcən nə qədərdir? (AZN)</label>
+          <input id="mq_budget" type="number" min="0" placeholder="Məs: 50" style="padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)" />
+
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+            <button id="mq_cancel" class="secondary">Ləğv et</button>
+            <button id="mq_submit" class="primary">Məlumatları Göndər və Əlavə et</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Access code modal shown after finalizing a route -->
+    <div id="accessCodeModal" class="modal hidden" role="dialog" aria-hidden="true">
+      <div class="modal-card" style="max-width:420px;display:flex;flex-direction:column;gap:10px;align-items:center">
+        <button id="closeAccessCode" class="modal-close">✕</button>
+        <h3>Marşrut Giriş Kodu</h3>
+        <div id="accessCodeValue" style="font-weight:800;font-size:18px;padding:12px;border-radius:10px;background:linear-gradient(90deg,#fff,#fbfffb);box-shadow:0 8px 24px rgba(0,0,0,0.04)"></div>
+        <div style="color:var(--muted);font-size:13px;text-align:center">Bu unikal kodu göstərməklə giriş təsdiqlənəcək. Gələcəkdə QR olaraq da təqdim edilə bilər.</div>
+        <!-- placeholder QR area (static for now) -->
+        <div id="accessCodeQR" style="width:160px;height:160px;border-radius:8px;background:linear-gradient(180deg,#f4f7f6,#ffffff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#999;margin-top:6px">QR</div>
+        <div style="display:flex;gap:8px;margin-top:8px;width:100%;justify-content:flex-end">
+          <button id="accessCodeDownload" class="secondary">Kodu Endir</button>
+          <button id="accessCodeCloseBtn" class="primary">Bağla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pitch / Visual presentation modal (moved earlier in DOM to sit right after header) -->
+    <div id="pitchModal" class="modal hidden" role="dialog" aria-hidden="true">
+      <div class="modal-card" style="max-width:820px; width:94%; padding:18px;">
+        <button id="closePitch" class="modal-close">✕</button>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h2 style="margin:0">GoAzərbaycan — Təqdimat</h2>
+          <div style="display:grid;grid-template-columns:1fr 320px;gap:12px;align-items:start">
+            <div>
+              <p style="margin:0 0 8px;color:var(--muted)">Mobil + Veb üçün premium UI/UX konsepti: dağ yürüşlərinə fokuslanan, təhlükəsiz planlama, büdcə hesabatı, qeydiyyat, sosial paylaşımlar və oyunlaşdırma elementləri ilə daxili turizmi canlandıran platforma.</p>
+              <ul style="margin:8px 0 12px;padding-left:18px;color:#111;line-height:1.45">
+                <li><strong>Unikal ideya:</strong> Interaktiv marşrut energy profilləri (trail energy), biometrik təkliflər və real-vaxt təhlükəsizlik paneli.</li>
+                <li><strong>Funksional struktur:</strong> Marşrut kataloqu, yol xəritəsi, büdcə hesablayıcı, qeydiyyat & lisenziya, sosial hekayələr, yarışlar və badge sistemi.</li>
+                <li><strong>Analitika:</strong> CSV/XLSX yükləmə ilə auditoriya seqmentasiyası və marşrut optimizasiyası (age/budget/region).</li>
+              </ul>
+              <div style="display:flex;gap:8px">
+                <!-- PDF/download and visual preview buttons removed as requested -->
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+              <div style="width:320px;height:180px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfffb);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(6,20,20,0.06)">
+                <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=60" alt="mountain" style="width:100%;height:100%;object-fit:cover" />
+              </div>
+              <div style="width:320px;padding:10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.95),transparent);font-size:13px;color:var(--muted)">
+                Hədəf auditoriya: 18–55, aktiv təbiətsevərlər, ailələr, gənclər qrupları və ekoturizm həvəskarları; prioritet: region iqtisadiyyatını dəstəkləmək.
+              </div>
+            </div>
+          </div>
+          <hr style="border:none;height:1px;background:rgba(0,0,0,0.04)" />
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:220px">
+              <h4 style="margin:6px 0">UI/UX vurğuları</h4>
+              <ul style="padding-left:18px;color:var(--muted);line-height:1.4;margin:0">
+                <li>Minimal, mobil-öncə dizayn; yüksək kontrastlı CTA-lar və təhlükəsizlik göstəriciləri</li>
+                <li>Yürüş təhlükəsizliyi: fasiləsiz SOS, yerin paylanması və risk göstəriciləri</li>
+                <li>Görsel marşrut göstəriciləri: topoqrafiya, çətinlik, yaxşılaşma məsləhətləri</li>
+              </ul>
+            </div>
+            <div style="flex:1;min-width:220px">
+              <h4 style="margin:6px 0">Texniki blok</h4>
+              <ul style="padding-left:18px;color:var(--muted);line-height:1.4;margin:0">
+                <li>Frontend: responsive JS + modular ES modules (hal-hazırki struktur)</li>
+                <li>Backend: istifadəçi analitikası üçün CSV/XLSX qəbulu və preprocess (ETL)</li>
+                <li>Security: istifadəçi lisenziyası, icazə, geo-fencing və SOS kanal inteqrasiyaları</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- history UI removed -->
+    
+    <footer class="footer">
+      <div class="badges" id="badgesPanel">
+        <!-- small badges -->
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Travel Partner Chat Button -->
+  <button id="chatBtn" class="holo-btn" style="position:fixed;right:18px;bottom:18px;z-index:1200;box-shadow:0 18px 46px rgba(0,0,0,0.12);background:var(--accent-calm);color:#fff;border:0;">
+    🗺️ Səyahət Botu
+  </button>
+
+  <!-- Support floating button -->
+  <button id="supportBtn" class="holo-btn" style="position:fixed;right:18px;bottom:78px;z-index:1200;box-shadow:0 18px 46px rgba(0,0,0,0.12);background:var(--accent-calm);color:#fff;border:0;">
+    🆘 Dəstək
+  </button>
+
+  <!-- Chat Modal -->
+  <div id="chatModal" class="modal hidden" role="dialog" aria-hidden="true" style="z-index:1250">
+    <div class="modal-card" style="max-width:420px;width:92%;padding:12px;">
+      <button id="closeChat" class="modal-close">✕</button>
+      <h3>Travel Partner — Sual ver</h3>
+      <div id="chatLog" style="max-height:320px;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px;margin-top:8px;background:linear-gradient(180deg,rgba(255,255,255,0.98),transparent);border-radius:8px;"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="chatInput" placeholder="Sualınızı yazın (AZ/RU/EN)..." style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06)" />
+        <button id="chatSend" class="primary">Göndər</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <!-- quick sample questions (user's examples) -->
+        <button class="secondary sample-q" data-q="Qubada ən yaxşı piknik yeri hardadır?">Quba piknik</button>
+        <button class="secondary sample-q" data-q="Şimali bölgədə bir günlük ucuz tur istəyirəm.">Ucuz bir günlük</button>
+        <button class="secondary sample-q" data-q="Ailəlikcə hara gedə bilərik?">Ailə üçün</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Support Modal -->
+  <div id="supportModal" class="modal hidden" role="dialog" aria-hidden="true" style="z-index:1260">
+    <div class="modal-card" style="max-width:420px;width:92%;padding:14px;">
+      <button id="closeSupport" class="modal-close">✕</button>
+      <h3>Texniki Dəstək</h3>
+      <div style="margin-top:8px;color:var(--muted);line-height:1.4">
+        <p>Texniki problemlərlə bağlı bizimlə əlaqə saxlayın:</p>
+        <p style="font-weight:700;font-size:18px;margin:8px 0">+994 10 524 17 85</p>
+        <p>Ətraflı məsələni qısaca təsvir edin və mümkün olduqda ekran görüntüsü əlavə edin. Biz ən qısa zamanda cavab verəcəyik.</p>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button id="supportClose" class="secondary">Bağla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pitch / Visual presentation modal (moved below) -->
+  <div id="pitchModal" class="modal hidden" role="dialog" aria-hidden="true">
+    <div class="modal-card" style="max-width:820px; width:94%; padding:18px;">
+      <button id="closePitch" class="modal-close">✕</button>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0">GoAzərbaycan — Təqdimat</h2>
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:12px;align-items:start">
+          <div>
+            <p style="margin:0 0 8px;color:var(--muted)">Mobil + Veb üçün premium UI/UX konsepti: dağ yürüşlərinə fokuslanan, təhlükəsiz planlama, büdcə hesabatı, qeydiyyat, sosial paylaşımlar və oyunlaşdırma elementləri ilə daxili turizmi canlandıran platforma.</p>
+            <ul style="margin:8px 0 12px;padding-left:18px;color:#111;line-height:1.45">
+              <li><strong>Unikal ideya:</strong> Interaktiv marşrut energy profilləri (trail energy), biometrik təkliflər və real-vaxt təhlükəsizlik paneli.</li>
+              <li><strong>Funksional struktur:</strong> Marşrut kataloqu, yol xəritəsi, büdcə hesablayıcı, qeydiyyat & lisenziya, sosial hekayələr, yarışlar və badge sistemi.</li>
+              <li><strong>Analitika:</strong> CSV/XLSX yükləmə ilə auditoriya seqmentasiyası və marşrut optimizasiyası (age/budget/region).</li>
+            </ul>
+            <div style="display:flex;gap:8px">
+              <!-- PDF/download and visual preview buttons removed as requested -->
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <div style="width:320px;height:180px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfffb);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(6,20,20,0.06)">
+              <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=60" alt="mountain" style="width:100%;height:100%;object-fit:cover" />
+            </div>
+            <div style="width:320px;padding:10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.95),transparent);font-size:13px;color:var(--muted)">
+              Hədəf auditoriya: 18–55, aktiv təbiətsevərlər, ailələr, gənclər qrupları və ekoturizm həvəskarları; prioritet: region iqtisadiyyatını dəstəkləmək.
+            </div>
+          </div>
+        </div>
+        <hr style="border:none;height:1px;background:rgba(0,0,0,0.04)" />
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:220px">
+            <h4 style="margin:6px 0">UI/UX vurğuları</h4>
+            <ul style="padding-left:18px;color:var(--muted);line-height:1.4;margin:0">
+              <li>Minimal, mobil-öncə dizayn; yüksək kontrastlı CTA-lar və təhlükəsizlik göstəriciləri</li>
+              <li>Yürüş təhlükəsizliyi: fasiləsiz SOS, yerin paylanması və risk göstəriciləri</li>
+              <li>Görsel marşrut göstəriciləri: topoqrafiya, çətinlik, yaxşılaşma məsləhətləri</li>
+            </ul>
+          </div>
+          <div style="flex:1;min-width:220px">
+            <h4 style="margin:6px 0">Texniki blok</h4>
+            <ul style="padding-left:18px;color:var(--muted);line-height:1.4;margin:0">
+              <li>Frontend: responsive JS + modular ES modules (hal-hazırki struktur)</li>
+              <li>Backend: istifadəçi analitikası üçün CSV/XLSX qəbulu və preprocess (ETL)</li>
+              <li>Security: istifadəçi lisenziyası, icazə, geo-fencing və SOS kanal inteqrasiyaları</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    // Pitch modal wiring
+    (function(){
+      const pitchBtn = document.getElementById('pitchBtn');
+      const pitchModal = document.getElementById('pitchModal');
+      const closePitch = document.getElementById('closePitch');
+      if(pitchBtn && pitchModal){
+        pitchBtn.addEventListener('click', ()=> {
+          pitchModal.classList.remove('hidden');
+          pitchModal.setAttribute('aria-hidden','false');
+          const card = pitchModal.querySelector('.modal-card');
+          if(card){ card.classList.add('pop'); setTimeout(()=> card.classList.remove('pop'), 420); }
+        });
+      }
+      if(closePitch) closePitch.addEventListener('click', ()=> { pitchModal.classList.add('hidden'); pitchModal.setAttribute('aria-hidden','true'); });
+      // PDF/download and preview handlers removed
+    })();
+  </script>
+</body>
+</html>

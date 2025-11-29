@@ -1,0 +1,501 @@
+:root{
+  --bg:#fbfbfb;
+  --card:#ffffff;
+  --muted:#737373;
+  --accent-calm:#5aa897;
+  --accent-excited:#ea7c26;
+  --accent-romantic:#e76e9a;
+  --accent-thought:#6b6fcf;
+  --glass: rgba(255,255,255,0.6);
+  --radius:12px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color-scheme: light;
+}
+
+*{box-sizing:border-box}
+html,body,#app{height:100%}
+body{
+  margin:0;
+  /* tourism-themed background image (fallback to gradient) */
+  background: 
+    radial-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.15)),
+    url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=80') center / cover no-repeat,
+    linear-gradient(180deg,var(--bg),#fff);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  display:flex;
+  align-items:stretch;
+  justify-content:center;
+  padding:12px;
+  font-size:14px;
+  color:#111;
+  transition:background 420ms ease;
+}
+
+.app{
+  width:100%;
+  max-width:100%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  transition:box-shadow 320ms ease;
+  will-change:transform;
+}
+
+/* Header */
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px;
+  border-radius:12px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+  box-shadow: 0 6px 22px rgba(12,12,12,0.04);
+  transition:background 320ms linear, transform 320ms ease;
+}
+.greet{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:60px;height:60px;border-radius:14px;
+  background:linear-gradient(135deg,#fff,#f4f6f7);
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:#222;
+  box-shadow:0 8px 22px rgba(20,20,20,0.06);
+  transition:transform 320ms ease, box-shadow 220ms ease;
+  font-size:16px;
+}
+/* logo image inside avatar */
+.logo-img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:10px;
+  display:block;
+}
+.hello{font-weight:600}
+.sub{color:var(--muted);font-size:12px}
+
+/* Nav */
+.nav{display:flex;gap:8px}
+.nav-btn{
+  background:transparent;border:0;padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer;transition:all 180ms ease;
+  box-shadow:inset 0 0 0 1px transparent;
+}
+.nav-btn.active{background:var(--accent-calm);color:#fff;transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,0.08);}
+
+/* Main grid */
+.main{flex:1; display:grid; grid-template-columns:1fr; gap:12px}
+.view{display:none}
+.view.active{display:block}
+
+/* Mood select */
+.mood-select{display:flex;gap:8px;justify-content:space-between;margin-bottom:8px}
+.mood{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,0.06);background:var(--card);
+  cursor:pointer;min-height:84px;transition:transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  box-shadow:0 6px 16px rgba(12,12,12,0.03);
+}
+.mood:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(12,12,12,0.06)}
+.mood.active{border-color:rgba(0,0,0,0.12);transform:translateY(-8px);box-shadow:0 20px 60px rgba(0,0,0,0.08)}
+.mood .icon{font-size:22px}
+.mood .label{font-weight:600;color:#333}
+
+/* Cards row */
+.cards{display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--card);padding:12px;border-radius:var(--radius);box-shadow:0 8px 28px rgba(20,20,20,0.04);transition:transform 220ms ease}
+.card:hover{transform:translateY(-6px)}
+.card h3{margin:0 0 8px 0}
+
+/* Profile */
+.profile-summary{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.pill{
+  background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(245,245,250,0.8));
+  padding:8px 10px;border-radius:999px;font-size:13px;color:#333;border:1px solid rgba(0,0,0,0.04);
+  box-shadow: 0 6px 18px rgba(12,12,12,0.03);
+}
+
+/* Sparkline canvas */
+.sparkline canvas{width:100%;height:60px;display:block;border-radius:8px;}
+
+/* Suggestions list */
+.suggestions{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.suggestions li{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(0,0,0,0.03);background:linear-gradient(180deg,rgba(255,255,255,0.9),transparent);transition:transform 180ms ease,box-shadow 180ms ease}
+.suggestions li:hover{transform:translateY(-6px);box-shadow:0 10px 28px rgba(0,0,0,0.06)}
+.suggestions li .meta{font-size:13px;color:var(--muted)}
+.actions{margin-top:10px;display:flex;gap:8px}
+/* primary buttons use calm green instead of dark */
+.primary{background:var(--accent-calm);color:#fff;border:0;padding:10px 12px;border-radius:12px;cursor:pointer;box-shadow:0 10px 28px rgba(15,23,36,0.06)}
+.secondary{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:10px 12px;border-radius:12px;cursor:pointer}
+.link-btn{background:transparent;border:0;color:var(--muted);cursor:pointer}
+
+/* Missions */
+.missions-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.missions-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.mission{
+  display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;border-left:6px solid var(--accent-calm);
+  background:linear-gradient(0deg,rgba(255,255,255,0.6),transparent);
+}
+
+/* Analysis */
+.analysis-grid{display:grid;grid-template-columns:1fr 340px;gap:12px;align-items:start}
+canvas{background:var(--card);padding:12px;border-radius:12px;display:block;min-height:260px}
+
+/* Friends */
+.friends-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.friends-list li{padding:10px;border-radius:10px;background:var(--card);display:flex;justify-content:space-between}
+
+/* Modal */
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,8,8,0.32)}
+.modal.hidden{display:none}
+.modal-card{width:92%;max-width:520px;background:linear-gradient(180deg,#ffffff,#fbfdff);padding:18px;border-radius:16px;position:relative;transform-origin:center;transition:transform 240ms ease, box-shadow 240ms ease;box-shadow:0 20px 60px rgba(12,12,12,0.08)}
+.modal-card:focus{outline:none}
+.modal-close{
+  position:absolute;
+  right:12px;
+  top:12px;
+  border:0;
+  background:var(--accent-calm);
+  color:#ffffff;
+  font-size:16px;
+  cursor:pointer;
+  padding:6px 10px;
+  border-radius:10px;
+  box-shadow: 0 8px 20px rgba(90,168,151,0.12);
+  transition:transform 160ms ease, box-shadow 220ms ease, opacity 160ms ease;
+}
+.modal-close:hover{
+  transform:translateY(-2px);
+  box-shadow: 0 14px 36px rgba(90,168,151,0.18);
+  opacity:0.98;
+}
+
+/* Floating emoji layer for ambient/background effects */
+.emoji-layer{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:6;
+  border-radius:inherit;
+}
+.emoji-floating{
+  position:absolute;
+  font-size:22px;
+  will-change:transform,opacity;
+  opacity:0;
+  transform:translateY(8px) scale(0.9);
+  animation:floatUp linear forwards;
+}
+@keyframes floatUp {
+  0% { opacity:0; transform: translateY(18px) scale(0.9) rotate(0deg); }
+  10% { opacity:1; }
+  100% { opacity:0; transform: translateY(-120px) scale(1.05) rotate(60deg); }
+}
+
+/* small pop for modal open */
+.modal-card.pop { transform: scale(1.02); box-shadow:0 30px 80px rgba(12,12,12,0.12); }
+
+/* Quiz / game styles (green mist theme, fades, button glow, energy wave) */
+.quiz-question { 
+  transition: opacity 360ms ease, transform 360ms ease; 
+  opacity: 1;
+}
+.quiz-question.hidden { opacity: 0; transform: translateY(8px); pointer-events:none; }
+
+.quiz-btn {
+  border: 0;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: box-shadow 180ms ease, transform 140ms ease, background 180ms ease;
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.02));
+  text-align: left;
+  font-weight:600;
+  color: #063; /* dark green text on subtle bg */
+  box-shadow: 0 6px 18px rgba(3,30,12,0.03);
+}
+.quiz-btn:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(3,30,12,0.06); }
+
+/* selected state: soft green glow and filled background */
+.quiz-btn.selected{
+  background: linear-gradient(90deg, rgba(90,168,151,0.18), rgba(87,170,140,0.06));
+  box-shadow: 0 10px 36px rgba(94,176,150,0.18), 0 0 18px rgba(94,176,150,0.08) inset;
+  outline: 2px solid rgba(94,176,150,0.12);
+}
+
+/* quick green glow when clicked */
+.quiz-btn.glow {
+  box-shadow: 0 14px 44px rgba(80,190,140,0.28), 0 0 34px rgba(80,190,140,0.12) inset;
+  transform: scale(0.995);
+}
+
+/* fade container animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeOutDown {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(12px); }
+}
+
+/* energy wave (side pulse) shown on scoring */
+.energy-wave {
+  position:fixed;
+  right:-10%;
+  top:30%;
+  width:0;
+  height:40%;
+  pointer-events:none;
+  z-index:9999;
+  background: linear-gradient(90deg, rgba(94,176,150,0.18), rgba(94,176,150,0.06));
+  filter: blur(18px);
+  opacity:0;
+  border-radius:40px;
+  transform: translateX(0) scaleX(0.02);
+  transition: transform 720ms cubic-bezier(.2,.9,.2,1), opacity 360ms ease;
+}
+.energy-wave.show {
+  right:6%;
+  width:22%;
+  opacity:1;
+  transform: translateX(-6%) scaleX(1);
+}
+
+/* subtle green tinted modal card for quiz */
+#quizCard { background: linear-gradient(180deg, rgba(245,255,250,0.98), #fbfffd); border: 1px solid rgba(90,168,151,0.06); }
+
+/* large clear question typography */
+.quiz-question .question-text { font-size:18px; font-weight:700; color:#063; line-height:1.3; margin-bottom:8px; }
+
+/* ensure quiz controls look integrated */
+#quizFooter .primary { background: linear-gradient(90deg,#67caa3,#2fa07f); box-shadow:0 12px 36px rgba(47,160,127,0.12); }
+#quizFooter .secondary { background:transparent; border:1px solid rgba(3,30,12,0.06); }
+
+/* reduce default modal dims for mobile one-screen constraint */
+@media (max-width:480px){
+  .modal-card{ width:94%; padding:14px; border-radius:14px; }
+  .quiz-question .question-text { font-size:16px; }
+}
+
+/* Toast notifications (in-app messages) */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:18px;
+  transform:translateX(-50%);
+  background:rgba(20,20,20,0.92);
+  color:#fff;
+  padding:10px 14px;
+  border-radius:10px;
+  box-shadow:0 12px 36px rgba(0,0,0,0.28);
+  font-weight:600;
+  z-index:9999;
+  max-width:92%;
+  text-align:center;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 220ms ease, transform 220ms ease;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(-6px); pointer-events:auto; }
+.toast.hidden{ display:block; } /* kept so JS can toggle .show/.hide without removing from flow */
+.toast.success{ background: linear-gradient(90deg,#67caa3,#2fa07f); color:#072a1f; box-shadow:0 12px 36px rgba(40,120,90,0.18); }
+.toast.error{ background: linear-gradient(90deg,#f94144,#9d0208); color:#fff; box-shadow:0 12px 36px rgba(120,20,20,0.18); }
+.toast.info{ background: rgba(20,20,20,0.92); color:#fff; }
+
+/* Cinematic holographic/glass/neon UI tweaks */
+.holo-glow {
+  filter: drop-shadow(0 8px 18px rgba(110,200,190,0.08)) drop-shadow(0 2px 8px rgba(160,220,210,0.04));
+  transition: transform 260ms cubic-bezier(.2,.9,.2,1), opacity 420ms ease, filter 360ms ease;
+}
+
+/* glass panels with subtle HDR reflections and blurred backdrop */
+.glass-panel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  backdrop-filter: blur(8px) saturate(1.06);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 18px 80px rgba(6,20,20,0.08), inset 0 1px 0 rgba(255,255,255,0.02);
+  border-radius: 12px;
+}
+
+/* holographic button style for premium feel */
+.holo-btn {
+  display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  color: #e9fff7; border: 1px solid rgba(120,230,200,0.12);
+  box-shadow: 0 10px 36px rgba(45,200,160,0.06), 0 0 40px rgba(80,220,190,0.02) inset;
+  transition: transform 220ms cubic-bezier(.2,.9,.2,1), box-shadow 220ms ease, background 180ms ease;
+}
+.holo-btn:hover{ transform: translateY(-6px) scale(1.01); box-shadow: 0 22px 64px rgba(45,200,160,0.12), 0 0 56px rgba(80,220,190,0.06) inset; }
+
+/* particle canvas overlay */
+.particle-canvas {
+  z-index:5;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 420ms ease;
+}
+
+/* lens flare micro element for cinematic card hover */
+.lens-flare {
+  position:absolute;
+  width:220px;height:220px;
+  pointer-events:none;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.14), rgba(255,255,255,0.02) 20%, rgba(255,200,140,0.00) 40%, transparent 60%);
+  filter: blur(28px) saturate(1.2);
+  transform: translate3d(-30%, -30%, 0) scale(0.6);
+  mix-blend-mode: screen;
+  opacity:0;
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(.2,.9,.2,1);
+}
+
+/* cinematic card hover with volumetric glow and subtle lens flare */
+.suggestions li {
+  position:relative;
+  overflow: visible;
+}
+.suggestions li .card-flare {
+  position:absolute; right:10px; top:-40px; width:160px; height:80px; pointer-events:none; opacity:0;
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(.2,.9,.2,1);
+}
+.suggestions li:hover .card-flare { opacity:0.9; transform: translateY(-6px) scale(1.02); }
+
+/* soft parallax root hook - used by JS for subtle parallax */
+.parallax-root {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+/* HDR-like vignette and subtle bloom on hover */
+.hdr-bloom {
+  box-shadow: 0 24px 120px rgba(255,220,160,0.03), 0 8px 40px rgba(80,200,180,0.03) inset;
+  transition: box-shadow 360ms ease;
+}
+.suggestions li:hover.hdr-bloom { box-shadow: 0 38px 200px rgba(255,220,160,0.06), 0 12px 60px rgba(80,200,180,0.04) inset; transform: translateY(-8px) scale(1.006); }
+
+/* soft transitions for entrance/exit */
+.fade-in {
+  animation: fadeInUp 520ms cubic-bezier(.12,.9,.22,1) both;
+}
+.fade-out {
+  animation: fadeOutDown 420ms ease both;
+}
+
+/* small micro-glint over titles */
+.title-glint {
+  position:relative;
+  overflow:visible;
+}
+.title-glint:after {
+  content:'';
+  position:absolute;
+  left:-40%;
+  top:-20%;
+  width:60%;
+  height:120%;
+  background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.16), rgba(255,255,255,0.02));
+  transform: skewX(-12deg) translateX(-40%);
+  filter: blur(8px);
+  opacity:0;
+  transition: transform 520ms cubic-bezier(.2,.9,.2,1), opacity 520ms ease;
+}
+.suggestions li:hover .title-glint:after { transform: skewX(-12deg) translateX(10%); opacity:1; }
+
+/* small responsive tweak for cinematic card flare on mobile */
+@media (max-width:480px){
+  .lens-flare{ display:none; }
+  .particle-canvas{ opacity:0.7; }
+}
+
+/* subtle button click visual feedback */
+.btn-clicked{
+  transform: translateY(-2px) scale(0.995);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.08) !important;
+  transition: transform 180ms ease, box-shadow 240ms ease;
+}
+.btn-clicked::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow: 0 0 0 6px rgba(255,255,255,0.02) inset, 0 6px 18px rgba(94,176,150,0.06);
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 260ms ease;
+}
+
+/* ensure buttons are positioned for pseudo-element (some are inline) */
+button, .nav-btn {
+  position: relative;
+  overflow: visible;
+}
+
+/* glowing badge effect for gamification */
+.badge-glow {
+  position:relative;
+  box-shadow: 0 8px 28px rgba(103,202,163,0.14), 0 0 30px rgba(103,202,163,0.06) inset;
+  animation: badgePulse 2200ms infinite ease-in-out;
+}
+@keyframes badgePulse {
+  0% { transform: translateY(0) scale(1); box-shadow: 0 8px 22px rgba(103,202,163,0.08), 0 0 18px rgba(103,202,163,0.04) inset; }
+  50% { transform: translateY(-4px) scale(1.04); box-shadow: 0 18px 44px rgba(103,202,163,0.18), 0 0 30px rgba(103,202,163,0.08) inset; }
+  100% { transform: translateY(0) scale(1); box-shadow: 0 8px 22px rgba(103,202,163,0.08), 0 0 18px rgba(103,202,163,0.04) inset; }
+}
+
+/* ensure badge elements align nicely in panel */
+#badgesPanel { display:flex; gap:8px; align-items:center; padding:6px; }
+
+/* Presentation modal tweaks (pitch) */
+#pitchModal .modal-card { max-width:900px; background: linear-gradient(180deg,#ffffff,#f7fffb); border: 1px solid rgba(90,168,151,0.04); }
+#pitchModal h2 { font-size:18px; margin-bottom:0; color:#063; }
+#pitchModal h4 { font-size:14px; color:#063; margin-bottom:6px; }
+#pitchModal ul li { margin-bottom:6px; }
+/* make modal content more compact on mobile */
+@media (max-width:480px){
+  #pitchModal .modal-card { padding:12px; }
+  #pitchModal img { height:140px; object-fit:cover; border-radius:10px; }
+}
+
+/* Support modal specific close button styling: make it green to stand out */
+#supportClose {
+  background: var(--accent-calm);
+  color: #fff;
+  border: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(47,160,127,0.10);
+  transition: transform 160ms ease, box-shadow 220ms ease, opacity 160ms ease;
+}
+#supportClose:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 40px rgba(47,160,127,0.16);
+  opacity: 0.98;
+}
+
+/* ensure supportClose matches modal-close aesthetics on small screens */
+@media (max-width:480px){
+  #supportClose { padding: 10px 14px; border-radius: 12px; }
+}
+
+/* Splash modal golden-white theme */
+#splashModal .modal-card {
+  background: linear-gradient(180deg,#fffdf7,#fffaf0);
+  border: 1px solid rgba(176,123,26,0.06);
+  box-shadow: 0 30px 90px rgba(176,123,26,0.06);
+  color: #3b2f22;
+}
+#splashModal p { color: #6b5d43; }
+#splashModal .primary { background: linear-gradient(90deg,#b07b1a,#f2c86b); color: #fff; box-shadow: 0 12px 36px rgba(176,123,26,0.12); }
+#splashModal .secondary { background: rgba(255,255,255,0.98); color: #6b5d43; border: 1px solid rgba(176,123,26,0.12); }
+/* When app is locked (splash or profile overlay active), hide main app content and add subtle blur */
+.app.locked main { display: none !important; }
+.app.locked .header,
+.app.locked .footer { opacity: 0.06; pointer-events: none; transform: scale(0.998); }
+/* profile overlay blur on body when modal open */
+.modal.blur-backdrop { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(8,8,8,0.36); }
+/* ensure splash modal sits visually full-screen above background image */
+#splashModal .modal-card { display:flex;align-items:center;justify-content:center;min-height:100vh; background:transparent; }
+#splashModal .modal-card h1 { color: #fff; text-shadow: 0 8px 28px rgba(16,16,16,0.6); }
